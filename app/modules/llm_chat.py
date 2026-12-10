@@ -9,7 +9,7 @@ Navigation links
 ----------------
 When the model includes a link of the form  [label](nav:Tab Name)  in its
 response, the markdown renderer converts it to a button that switches the
-Shiny navbar to that tab via  Shiny.setInputValue('main_nav', ...).
+app to that tab by clicking its button in the tool rail.
 
 Providers supported
 -------------------
@@ -490,8 +490,8 @@ _GROQ_TOOL_MODEL = "llama3-groq-70b-8192-tool-use-preview"
 _NAV_JS = """
 <script>
 window.csNavTo = function(tabName) {
-    // Shiny for Python / bslib page_navbar: nav links carry data-value attributes.
-    var sel = '.navbar-nav [data-value="' + tabName + '"]';
+    // The tool rail on the left has one button per panel, keyed by data-value.
+    var sel = '.cs-rail [data-value="' + tabName + '"]';
     var el  = document.querySelector(sel);
     // Fallback: any element with a matching data-value (handles different DOM shapes)
     if (!el) el = document.querySelector('[data-value="' + tabName + '"]');
@@ -522,7 +522,7 @@ def _md(text: str) -> str:
         safe = tab.replace("'", "\\'").replace('"', "&quot;")
         return (
             f'onclick="window.csNavTo(\'{safe}\')" '
-            f'style="background:#0d6efd;color:#fff;border:none;'
+            f'style="background:var(--cs-blue);color:#fff;border:none;'
             f'padding:3px 10px;border-radius:4px;cursor:pointer;font-size:.85rem;"'
         )
 
@@ -633,31 +633,31 @@ def _build_api_messages(system: str, history: list[dict]) -> list[dict]:
 
 _CARD = (
     "max-width:600px;margin:50px auto;padding:32px 36px;"
-    "border:1px solid #dee2e6;border-radius:12px;"
-    "background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.08);"
+    "border:1px solid var(--cs-line-strong);border-radius:12px;"
+    "background:var(--cs-ink-3);box-shadow:none;"
 )
 _CHAT_BOX = (
-    "height:480px;overflow-y:auto;border:1px solid #dee2e6;"
-    "border-radius:8px;padding:16px;background:#f8f9fa;"
+    "height:480px;overflow-y:auto;border:1px solid var(--cs-line-strong);"
+    "border-radius:8px;padding:16px;background:var(--cs-ink-2);"
     "display:flex;flex-direction:column;gap:10px;"
 )
 _USER = (
-    "align-self:flex-end;background:#0d6efd;color:#fff;"
+    "align-self:flex-end;background:var(--cs-blue);color:#fff;"
     "padding:10px 14px;border-radius:18px 18px 4px 18px;"
     "max-width:75%;font-size:.93rem;white-space:pre-wrap;word-break:break-word;"
 )
 _BOT = (
-    "align-self:flex-start;background:#fff;border:1px solid #dee2e6;"
+    "align-self:flex-start;background:var(--cs-ink-3);border:1px solid var(--cs-line-strong);"
     "padding:10px 14px;border-radius:18px 18px 18px 4px;"
     "max-width:85%;font-size:.93rem;word-break:break-word;"
 )
 _THINK = (
-    "align-self:flex-start;background:#fff;border:1px solid #dee2e6;"
+    "align-self:flex-start;background:var(--cs-ink-3);border:1px solid var(--cs-line-strong);"
     "padding:10px 14px;border-radius:18px 18px 18px 4px;"
     "display:flex;align-items:center;gap:4px;"
 )
 _COMPONENT_BUBBLE = (
-    "width:100%;background:#fff;border:1px solid #dee2e6;"
+    "width:100%;background:var(--cs-ink-3);border:1px solid var(--cs-line-strong);"
     "border-radius:12px;padding:14px;overflow:hidden;box-sizing:border-box;"
 )
 
@@ -665,7 +665,7 @@ _TYPING_CSS = """
 <style>
 @keyframes cs-bounce{0%,80%,100%{transform:translateY(0);opacity:.4}
 40%{transform:translateY(-6px);opacity:1}}
-.cs-dot{width:8px;height:8px;border-radius:50%;background:#6c757d;
+.cs-dot{width:8px;height:8px;border-radius:50%;background:var(--cs-text-muted);
 display:inline-block;animation:cs-bounce 1.2s infinite ease-in-out}
 .cs-dot:nth-child(2){animation-delay:.2s}
 .cs-dot:nth-child(3){animation-delay:.4s}
@@ -797,7 +797,7 @@ def llm_chat_server(
                         "ⓘ  API keys are stored only in this session and "
                         "never written to disk."
                     ),
-                    style="margin-top:14px;color:#6c757d;font-size:.85rem;",
+                    style="margin-top:14px;color:var(--cs-text-muted);font-size:.85rem;",
                 ),
                 style=_CARD,
             )
@@ -919,10 +919,10 @@ def llm_chat_server(
                 ui.output_ui("session_card"),
                 ui.hr(),
                 ui.tags.div(
-                    ui.tags.small("Provider: ", style="color:#6c757d;"),
-                    ui.tags.small(prov_label, style="color:#6c757d;"),
+                    ui.tags.small("Provider: ", style="color:var(--cs-text-muted);"),
+                    ui.tags.small(prov_label, style="color:var(--cs-text-muted);"),
                     ui.tags.br(),
-                    ui.tags.small("Model: ", style="color:#6c757d;"),
+                    ui.tags.small("Model: ", style="color:var(--cs-text-muted);"),
                     ui.tags.code(rv_model() or "", style="font-size:.8rem;"),
                 ),
                 ui.hr(),
@@ -934,13 +934,13 @@ def llm_chat_server(
                 ui.input_switch("generative_mode", "✨ Generative UI", value=False),
                 ui.tags.small(
                     "Render plots and metrics directly in chat.",
-                    style="color:#6c757d;display:block;margin-top:-6px;",
+                    style="color:var(--cs-text-muted);display:block;margin-top:-6px;",
                 ),
                 ui.hr(),
                 ui.tags.small(
                     ui.tags.a(
                         "Change provider / model", href="#",
-                        id="change_model_link", style="color:#6c757d;",
+                        id="change_model_link", style="color:var(--cs-text-muted);",
                     ),
                 ),
                 ui.tags.script(
@@ -994,7 +994,7 @@ def llm_chat_server(
         ]
         return ui.div(
             *items,
-            style="background:#f8f9fa;padding:10px;border-radius:6px;",
+            style="background:var(--cs-ink-2);padding:10px;border-radius:6px;",
         )
 
     # ── Chat thread ───────────────────────────────────────────────────────

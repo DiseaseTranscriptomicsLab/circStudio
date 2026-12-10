@@ -220,7 +220,6 @@ class TestConftestWiring:
 
         assert hasattr(circstudio, "io")
         assert hasattr(circstudio, "analysis")
-        assert hasattr(circstudio, "preprocessing")
 
     def test_src_prefixed_imports_are_not_used(self):
         """Guard against regressing to the old ``from src import circstudio`` style."""

@@ -1,675 +1,913 @@
 /* ============================================================
-   circStudio – custom theme
-   Target: Shiny for Python (Bootstrap 5)
-   Replaces: shinyswatch.theme.flatly
+   circStudio workspace theme
+   Shiny for Python (Bootstrap 5.3, dark colour mode)
+
+   The app is laid out like a desktop editing tool: menu bar, tool
+   rail, side panel, canvas and status bar. Surfaces step from the
+   darkest (menu and status bars) to the lightest (inputs), and a
+   single blue marks what is selected or what will run.
    ============================================================ */
 
 /* ------------------------------------------------------------------
-   1. DESIGN TOKENS  (light mode defaults)
+   1. Tokens
    ------------------------------------------------------------------ */
-:root {
-  /* Palette */
-  --cs-bg:            #FAFAFA;
-  --cs-surface:       #FFFFFF;
-  --cs-surface-alt:   #F3F4F8;
-  --cs-border:        rgba(0, 0, 0, 0.07);
-  --cs-border-strong: rgba(0, 0, 0, 0.13);
+:root,
+[data-bs-theme="dark"] {
+  --cs-ink-0: #1b1c1f;   /* menu bar, status bar, rail */
+  --cs-ink-1: #202125;   /* canvas */
+  --cs-ink-2: #28292e;   /* side panel */
+  --cs-ink-3: #303237;   /* inputs, raised surfaces */
+  --cs-ink-4: #3a3c42;   /* hover on raised surfaces */
+  --cs-line: #36383e;
+  --cs-line-strong: #45474e;
 
-  --cs-text:          #2D2D2D;
-  --cs-text-muted:    #6B7280;
+  --cs-text: #e4e5e8;
+  --cs-text-2: #b5b8bf;
+  --cs-text-muted: #8d9098;
 
-  /* Pastel accents */
-  --cs-lavender:      #D5C9F0;
-  --cs-lavender-deep: #B8A8E8;
-  --cs-sage:          #C8DFC8;
-  --cs-sage-deep:     #A8C8A8;
-  --cs-sky:           #BFD7ED;
-  --cs-sky-deep:      #9DC0E0;
+  --cs-blue: #3d7be0;
+  --cs-blue-hover: #4b88ec;
+  --cs-blue-deep: #2c5fb8;
+  --cs-blue-wash: rgba(61, 123, 224, 0.16);
+  --cs-amber: #e8a33d;
+  --cs-red: #e2677a;
+  --cs-green: #56c2a6;
 
-  /* Primary action = soft lavender */
-  --cs-primary:       #D5C9F0;
-  --cs-primary-hover: #C4B5E8;
-  --cs-primary-text:  #2D2D2D;
+  --cs-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --cs-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 
-  /* Frosted glass */
-  --cs-glass-bg:      rgba(255, 255, 255, 0.60);
-  --cs-glass-border:  rgba(255, 255, 255, 0.45);
+  --cs-r-input: 4px;
+  --cs-r-card: 6px;
+  --cs-r-button: 999px;
 
-  /* Radii & shadows */
-  --cs-radius:        8px;
-  --cs-radius-lg:     12px;
-  --cs-shadow-sm:     0 1px 4px rgba(0, 0, 0, 0.06);
-  --cs-shadow:        0 4px 16px rgba(0, 0, 0, 0.08);
+  --cs-menubar-h: 30px;
+  --cs-statusbar-h: 24px;
+  --cs-rail-w: 46px;
 
-  /* Transition */
-  --cs-transition:    all 0.15s ease;
-
-  /* Typography */
-  --cs-font:          -apple-system, BlinkMacSystemFont, "Segoe UI",
-                      Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Bootstrap variables, so every stock component inherits the palette */
+  --bs-body-bg: var(--cs-ink-1);
+  --bs-body-color: var(--cs-text);
+  --bs-body-font-family: var(--cs-font);
+  --bs-body-font-size: 13px;
+  --bs-secondary-color: var(--cs-text-muted);
+  --bs-tertiary-bg: var(--cs-ink-2);
+  --bs-secondary-bg: var(--cs-ink-3);
+  --bs-border-color: var(--cs-line);
+  --bs-border-color-translucent: var(--cs-line);
+  --bs-emphasis-color: #fff;
+  --bs-heading-color: var(--cs-text);
+  --bs-link-color: #7aaaf5;
+  --bs-link-hover-color: #a3c4f8;
+  --bs-link-color-rgb: 122, 170, 245;
+  --bs-link-hover-color-rgb: 163, 196, 248;
+  --bs-primary: var(--cs-blue);
+  --bs-primary-rgb: 61, 123, 224;
+  --bs-focus-ring-color: rgba(61, 123, 224, 0.45);
+  --bs-code-color: #f0b46a;
+  --bslib-sidebar-bg: var(--cs-ink-2);
+  --bslib-sidebar-fg: var(--cs-text);
+  --bslib-sidebar-border: var(--cs-line);
 }
 
 /* ------------------------------------------------------------------
-   3. GLOBAL RESET / BASE
+   2. Base
    ------------------------------------------------------------------ */
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-html, body {
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--cs-ink-1);
+  color: var(--cs-text);
   font-family: var(--cs-font);
-  font-size: 14px;
-  background-color: var(--cs-bg) !important;
-  color: var(--cs-text) !important;
+  font-size: 13px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Override Bootstrap's body background */
-body {
-  background-color: var(--cs-bg) !important;
+:focus-visible {
+  outline: 2px solid var(--cs-blue);
+  outline-offset: 1px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--cs-text);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+h4 { font-size: 15px; margin: 1rem 0 0.5rem; }
+h5 { font-size: 13.5px; margin: 1rem 0 0.4rem; }
+h6 { font-size: 12.5px; margin: 0.9rem 0 0.35rem; color: var(--cs-text-2); }
+
+p { max-width: 75ch; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--cs-line);
+  opacity: 1;
+  margin: 0.9rem 0;
+}
+
+.text-muted,
+.form-text,
+.help-block {
+  color: var(--cs-text-muted) !important;
+}
+
+pre,
+code,
+.shiny-text-output {
+  font-family: var(--cs-mono);
+  font-size: 12px;
+}
+
+pre {
+  background: var(--cs-ink-0);
+  color: var(--cs-text-2);
+  border: 1px solid var(--cs-line);
+  border-radius: var(--cs-r-input);
+  padding: 0.6rem 0.75rem;
+  white-space: pre-wrap;
+}
+
+::selection { background: var(--cs-blue-deep); color: #fff; }
+
+/* Scrollbars, thin and quiet */
+* { scrollbar-width: thin; scrollbar-color: var(--cs-ink-4) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--cs-ink-4);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: #50535a; }
+
+/* ------------------------------------------------------------------
+   3. Workspace grid
+   ------------------------------------------------------------------ */
+.cs-app {
+  display: grid;
+  grid-template-columns: var(--cs-rail-w) minmax(0, 1fr);
+  grid-template-rows: var(--cs-menubar-h) minmax(0, 1fr) var(--cs-statusbar-h);
+  grid-template-areas:
+    "menu menu"
+    "rail stage"
+    "status status";
+  height: 100vh;
+  width: 100%;
 }
 
 /* ------------------------------------------------------------------
-   4. NAVBAR  (frosted glass)
+   4. Menu bar
    ------------------------------------------------------------------ */
-.navbar {
-  background: var(--cs-glass-bg) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border-bottom: 1px solid var(--cs-glass-border) !important;
-  box-shadow: var(--cs-shadow-sm) !important;
-  padding: 0.5rem 1.25rem !important;
+.cs-menubar {
+  grid-area: menu;
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+  padding: 0 0.6rem 0 0.75rem;
+  background: var(--cs-ink-0);
+  border-bottom: 1px solid var(--cs-line);
+  user-select: none;
+  z-index: 30;
 }
 
-.navbar-brand {
-  font-family: var(--cs-font);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--cs-text) !important;
-  letter-spacing: -0.01em;
+.cs-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-right: 0.85rem;
+  margin-right: 0.15rem;
+  border-right: 1px solid var(--cs-line);
+  color: var(--cs-text);
+  font-weight: 600;
+  font-size: 13px;
 }
+.cs-brand svg { color: var(--cs-blue); }
 
-/* Nav tab links inside the top navbar — page_navbar uses .nav-underline */
-.navbar .nav-link {
-  font-weight: 500;
-  color: var(--cs-text) !important;
-  padding: 0.55rem 0.85rem !important;
-  border-radius: var(--cs-radius) !important;
-  transition: var(--cs-transition) !important;
-  /* Remove Bootstrap's underline decoration from nav-underline */
-  border-bottom: none !important;
-  text-decoration: none !important;
+.cs-menus { display: flex; align-items: stretch; }
+
+.cs-menu { position: relative; display: flex; }
+
+.cs-menu-title {
+  border: 0;
+  background: transparent;
+  color: var(--cs-text-2);
+  font: inherit;
+  font-size: 13px;
+  padding: 0 0.7rem;
+  cursor: default;
 }
-
-.navbar .nav-link:hover,
-.navbar .nav-link:focus {
-  background: var(--cs-lavender) !important;
-  color: var(--cs-text) !important;
-  text-decoration: none !important;
-  border-bottom: none !important;
-}
-
-.navbar .nav-link.active,
-.navbar .nav-underline .nav-link.active {
-  background: var(--cs-lavender) !important;
-  color: var(--cs-text) !important;
-  font-weight: 600 !important;
-  border-bottom: none !important;
-  border-bottom-color: transparent !important;
-}
-
-/* ------------------------------------------------------------------
-   6. MAIN CONTENT AREA
-   page_navbar wraps its panes in .container-fluid > .tab-content > .tab-pane
-   ------------------------------------------------------------------ */
-.tab-content > .tab-pane {
-  background-color: var(--cs-bg);
+.cs-menu-title:hover,
+.cs-menu.is-open .cs-menu-title {
+  background: var(--cs-ink-3);
   color: var(--cs-text);
 }
 
-/* Top-level page content container */
-body.bslib-page-navbar > .container-fluid {
-  background-color: var(--cs-bg);
-  padding-top: 0.5rem;
+.cs-menu-list {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 232px;
+  padding: 4px;
+  background: var(--cs-ink-3);
+  border: 1px solid var(--cs-line-strong);
+  border-radius: 0 0 var(--cs-r-card) var(--cs-r-card);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.cs-menu.is-open .cs-menu-list { display: block; }
+
+.cs-menu-item {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--cs-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  padding: 0.3rem 0.7rem;
+  border-radius: 3px;
+  cursor: default;
+}
+.cs-menu-item:hover,
+.cs-menu-item:focus {
+  background: var(--cs-blue);
+  color: #fff;
+  outline: none;
+}
+
+.cs-menu-sep {
+  height: 1px;
+  background: var(--cs-line-strong);
+  margin: 4px 6px;
 }
 
 /* ------------------------------------------------------------------
-   7. SIDEBAR  (frosted glass panel)
+   5. Tool rail
    ------------------------------------------------------------------ */
-/* Shiny for Python wraps sidebar content in .bslib-sidebar-layout
-   with a child .sidebar and .main panels */
-.bslib-sidebar-layout > .sidebar {
-  background: var(--cs-glass-bg) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border-right: 1px solid var(--cs-border) !important;
-  padding: 1.1rem !important;
+.cs-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  background: var(--cs-ink-0);
+  border-right: 1px solid var(--cs-line);
+  z-index: 20;
+}
+
+.cs-rail-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--cs-r-input);
+  background: transparent;
+  color: var(--cs-text-muted);
+  cursor: pointer;
+}
+.cs-rail-btn:hover { background: var(--cs-ink-3); color: var(--cs-text); }
+.cs-rail-btn.is-active { background: var(--cs-ink-3); color: var(--cs-text); }
+.cs-rail-btn.is-active::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--cs-blue);
+}
+
+/* Name tooltip */
+.cs-rail-btn::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.25rem 0.55rem;
+  background: var(--cs-ink-4);
+  border: 1px solid var(--cs-line-strong);
+  border-radius: var(--cs-r-input);
+  color: var(--cs-text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease 0.25s;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.cs-rail-btn:hover::after,
+.cs-rail-btn:focus-visible::after { opacity: 1; }
+
+.cs-rail-sep {
+  width: 22px;
+  height: 1px;
+  margin: 6px 0;
+  background: var(--cs-line-strong);
+}
+
+/* ------------------------------------------------------------------
+   6. Stage: the hidden navset that holds every panel
+   ------------------------------------------------------------------ */
+.cs-stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--cs-ink-1);
+}
+
+.cs-stage > .tab-content,
+.cs-stage > .html-fill-container > .tab-content {
+  height: 100%;
+}
+
+.cs-stage .tab-content > .tab-pane {
+  height: 100%;
+  overflow: auto;
+}
+
+/* The canvas grows with its content and the whole panel scrolls; a fixed
+   height would make bslib's fill layout squeeze plots down to nothing. */
+.cs-stage .tab-content > .tab-pane > .bslib-sidebar-layout {
   min-height: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  --_sidebar-width: 300px;
+}
+
+/* ------------------------------------------------------------------
+   7. Side panel and canvas (bslib layout_sidebar)
+   ------------------------------------------------------------------ */
+.bslib-sidebar-layout {
+  --_sidebar-bg: var(--cs-ink-2);
+  --_sidebar-fg: var(--cs-text);
+  --_border: 1px solid var(--cs-line);
+  --_border-radius: 0;
+  border-color: var(--cs-line) !important;
+}
+
+.bslib-sidebar-layout > .sidebar {
+  background: var(--cs-ink-2) !important;
+  color: var(--cs-text);
+  border-right: 1px solid var(--cs-line) !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The side panel stays put while the canvas scrolls */
+.cs-stage .tab-pane > .bslib-sidebar-layout > .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: calc(100vh - var(--cs-menubar-h) - var(--cs-statusbar-h));
+}
+
+.bslib-sidebar-layout > .sidebar > .sidebar-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.9rem 1rem 1.25rem !important;
+  gap: 0.6rem;
+}
+
+/* Panel name, added above each side panel by shell.py */
+.cs-panel-head {
+  flex: 0 0 auto;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--cs-line);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--cs-text);
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .bslib-sidebar-layout > .main {
-  background: var(--cs-bg) !important;
-  padding: 1.25rem !important;
+  background: var(--cs-ink-1) !important;
+  padding: 1rem 1.25rem 1.5rem !important;
+  overflow: visible;
 }
 
-/* Inner content wrapper inside the sidebar */
-.bslib-sidebar-layout > .sidebar > .sidebar-content {
-  background: transparent !important;
-}
-
-/* Collapse toggle button */
-.bslib-sidebar-layout > .collapse-toggle {
-  background: var(--cs-glass-bg) !important;
-  border: 1px solid var(--cs-border) !important;
-  border-radius: 50% !important;
-  color: var(--cs-text) !important;
-  transition: var(--cs-transition) !important;
-}
-
-.bslib-sidebar-layout > .collapse-toggle:hover {
-  background: var(--cs-lavender) !important;
-}
-
-/* Sidebar headings */
+/* Section headings inside a side panel read as group labels */
+.bslib-sidebar-layout > .sidebar h4,
 .bslib-sidebar-layout > .sidebar h5,
 .bslib-sidebar-layout > .sidebar h6 {
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--cs-text);
-  margin-top: 0.85rem;
-  margin-bottom: 0.35rem;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--cs-text-muted);
+  color: var(--cs-text-2);
+  margin: 0.8rem 0 0.15rem;
 }
+.bslib-sidebar-layout > .sidebar > .sidebar-content > :first-child { margin-top: 0; }
 
-/* Horizontal rules in sidebar */
 .bslib-sidebar-layout > .sidebar hr {
-  border-color: var(--cs-border-strong);
-  margin: 0.75rem 0;
+  margin: 0.55rem -1rem;
+  border-top-color: var(--cs-line);
 }
 
-/* ------------------------------------------------------------------
-   8. CARDS  (ui.card / .card)
-   ------------------------------------------------------------------ */
-.card {
-  background-color: var(--cs-surface) !important;
-  border: 1px solid var(--cs-border) !important;
-  border-radius: var(--cs-radius-lg) !important;
-  box-shadow: var(--cs-shadow-sm) !important;
-  color: var(--cs-text) !important;
-  transition: var(--cs-transition) !important;
+/* Collapse toggle */
+.bslib-sidebar-layout > .collapse-toggle {
+  background: var(--cs-ink-3) !important;
+  border: 1px solid var(--cs-line-strong) !important;
+  color: var(--cs-text-2) !important;
+  border-radius: var(--cs-r-input) !important;
 }
-
-.card:hover {
-  box-shadow: var(--cs-shadow) !important;
-}
-
-.card-header {
-  background-color: var(--cs-surface-alt) !important;
-  border-bottom: 1px solid var(--cs-border) !important;
-  font-weight: 600;
-  color: var(--cs-text) !important;
-  padding: 0.75rem 1rem !important;
-  border-radius: var(--cs-radius-lg) var(--cs-radius-lg) 0 0 !important;
-}
-
-.card-body {
-  padding: 1rem !important;
-  background-color: var(--cs-surface) !important;
-}
-
-/* ------------------------------------------------------------------
-   9. VALUE BOXES  (ui.value_box)
-   ------------------------------------------------------------------ */
-.bslib-value-box {
-  border: 1px solid var(--cs-border) !important;
-  border-radius: var(--cs-radius-lg) !important;
-  background: var(--cs-surface) !important;
-  box-shadow: var(--cs-shadow-sm) !important;
-  transition: var(--cs-transition) !important;
-}
-
-.bslib-value-box .value-box-showcase {
-  background: var(--cs-lavender) !important;
-  border-radius: var(--cs-radius-lg) 0 0 var(--cs-radius-lg) !important;
-}
-
-.bslib-value-box .value-box-title {
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--cs-text-muted) !important;
-}
-
-.bslib-value-box .value-box-value {
-  font-size: 1.5rem;
-  font-weight: 700;
+.bslib-sidebar-layout > .collapse-toggle:hover {
+  background: var(--cs-ink-4) !important;
   color: var(--cs-text) !important;
 }
 
 /* ------------------------------------------------------------------
-   10. NAVSET TABS  (ui.navset_tab / inner tabs)
+   8. Status bar
    ------------------------------------------------------------------ */
-.nav-tabs {
-  border-bottom: 1px solid var(--cs-border-strong) !important;
-  gap: 2px;
+.cs-statusbar {
+  grid-area: status;
+  background: var(--cs-ink-0);
+  border-top: 1px solid var(--cs-line);
+  color: var(--cs-text-muted);
+  font-size: 12px;
+  overflow: hidden;
+  z-index: 20;
 }
 
-.nav-tabs .nav-link {
-  font-weight: 500;
-  color: var(--cs-text-muted) !important;
-  border: 1px solid transparent !important;
-  border-radius: var(--cs-radius) var(--cs-radius) 0 0 !important;
-  padding: 0.45rem 0.85rem !important;
-  transition: var(--cs-transition) !important;
-  background: transparent !important;
+.cs-statusbar > .shiny-html-output {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
 }
 
-.nav-tabs .nav-link:hover {
-  color: var(--cs-text) !important;
-  border-color: var(--cs-border) var(--cs-border) transparent !important;
-  background: var(--cs-surface-alt) !important;
+.cs-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.8rem;
+  border-right: 1px solid var(--cs-line);
+  white-space: nowrap;
 }
+.cs-spacer { flex: 1 1 auto; }
+.cs-spacer + .cs-cell,
+.cs-spacer ~ .cs-cell { border-right: 0; border-left: 1px solid var(--cs-line); }
 
-.nav-tabs .nav-link.active {
-  color: var(--cs-text) !important;
-  font-weight: 600 !important;
-  background: var(--cs-surface) !important;
-  border-color: var(--cs-border-strong) var(--cs-border-strong) var(--cs-surface) !important;
+.cs-state {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
 }
-
-/* Only scope the bordered box to inner navset_tab — the page_navbar
-   .tab-content is inside .container-fluid and has no .nav-tabs sibling. */
-.nav-tabs + .tab-content {
-  background: var(--cs-surface);
-  border: 1px solid var(--cs-border-strong);
-  border-top: none;
-  border-radius: 0 0 var(--cs-radius) var(--cs-radius);
-  padding: 1rem;
-  color: var(--cs-text);
-}
+.cs-state.is-ready { background: var(--cs-blue); }
+.cs-state.is-idle { border: 1.5px solid var(--cs-text-muted); }
 
 /* ------------------------------------------------------------------
-   11. FORM CONTROLS — INPUTS, SELECTS, SLIDERS
+   9. Form controls
    ------------------------------------------------------------------ */
+.form-label,
+.control-label,
+.shiny-input-container > label {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--cs-text-2) !important;
+  margin-bottom: 0.25rem;
+}
+
+.shiny-input-container:not(.shiny-input-container-inline) {
+  width: 100%;
+  margin-bottom: 0.4rem;
+}
+
 .form-control,
-.form-select {
-  background-color: var(--cs-surface) !important;
-  border: 1px solid var(--cs-border-strong) !important;
-  border-radius: var(--cs-radius) !important;
+.form-select,
+.selectize-input,
+.input-group-text {
+  background-color: var(--cs-ink-3) !important;
+  border: 1px solid var(--cs-line-strong) !important;
+  border-radius: var(--cs-r-input) !important;
   color: var(--cs-text) !important;
-  font-size: 0.875rem !important;
-  transition: var(--cs-transition) !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+  min-height: 30px;
 }
+
+.form-control:hover,
+.form-select:hover,
+.selectize-input:hover { border-color: #5a5d65 !important; }
 
 .form-control:focus,
-.form-select:focus {
-  background-color: var(--cs-surface) !important;
-  border-color: var(--cs-lavender-deep) !important;
-  box-shadow: 0 0 0 3px rgba(213, 201, 240, 0.30) !important;
-  color: var(--cs-text) !important;
+.form-select:focus,
+.selectize-input.focus {
+  border-color: var(--cs-blue) !important;
+  box-shadow: 0 0 0 1px var(--cs-blue) !important;
   outline: none !important;
 }
 
-.form-label,
-.control-label {
-  font-size: 0.82rem;
-  font-weight: 500;
+.form-control::placeholder { color: var(--cs-text-muted) !important; }
+
+.form-control[type="file"]::file-selector-button,
+.btn-file {
+  background: var(--cs-ink-4) !important;
   color: var(--cs-text) !important;
-  margin-bottom: 0.3rem;
+  border: 0 !important;
+  border-right: 1px solid var(--cs-line-strong) !important;
 }
 
-/* Placeholder text */
-.form-control::placeholder {
-  color: var(--cs-text-muted) !important;
-  opacity: 0.7;
-}
+/* File input progress bar */
+.shiny-file-input-progress { height: 4px !important; background: var(--cs-ink-3); border-radius: 2px; }
+.shiny-file-input-progress .progress-bar { background: var(--cs-blue) !important; font-size: 0; }
 
-/* File input */
-.form-control[type="file"] {
-  padding: 0.3rem 0.6rem !important;
+/* Selectize (Shiny's select inputs) */
+.selectize-input,
+.selectize-input.full,
+.selectize-control.single .selectize-input.input-active {
+  background-image: none !important;
+  padding: 0.3rem 1.8rem 0.3rem 0.6rem !important;
 }
-
-/* Number inputs */
-input[type="number"].form-control {
-  -moz-appearance: textfield;
+.selectize-input > input { color: var(--cs-text) !important; }
+.selectize-control.single .selectize-input::after { border-top-color: var(--cs-text-muted) !important; }
+.selectize-control.multi .selectize-input > div {
+  background: var(--cs-ink-4) !important;
+  color: var(--cs-text) !important;
+  border: 0 !important;
+  border-radius: 3px !important;
 }
+.selectize-dropdown,
+.selectize-dropdown.form-control {
+  background: var(--cs-ink-3) !important;
+  border: 1px solid var(--cs-line-strong) !important;
+  border-radius: var(--cs-r-input) !important;
+  color: var(--cs-text) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+  z-index: 1060;
+}
+.selectize-dropdown .option,
+.selectize-dropdown .optgroup-header { color: var(--cs-text) !important; background: transparent !important; }
+.selectize-dropdown .active,
+.selectize-dropdown .option:hover { background: var(--cs-blue) !important; color: #fff !important; }
+.selectize-dropdown .optgroup-header { color: var(--cs-text-muted) !important; font-weight: 600; }
 
-/* Checkbox / radio */
+/* Checkboxes, radios and switches */
+.form-check { margin-bottom: 0.2rem; }
 .form-check-input {
-  background-color: var(--cs-surface) !important;
-  border-color: var(--cs-border-strong) !important;
-  transition: var(--cs-transition) !important;
+  background-color: var(--cs-ink-3);
+  border: 1px solid #5a5d65;
 }
-
 .form-check-input:checked {
-  background-color: var(--cs-lavender-deep) !important;
-  border-color: var(--cs-lavender-deep) !important;
+  background-color: var(--cs-blue);
+  border-color: var(--cs-blue);
 }
+.form-check-input:focus { box-shadow: 0 0 0 2px rgba(61, 123, 224, 0.4); border-color: var(--cs-blue); }
+.form-check-label { color: var(--cs-text); font-size: 13px; }
 
-.form-check-input:focus {
-  box-shadow: 0 0 0 3px rgba(213, 201, 240, 0.30) !important;
+/* Sliders (ion.rangeSlider) */
+.irs--shiny .irs-line { background: var(--cs-ink-4) !important; border: 0 !important; height: 4px !important; top: 27px !important; }
+.irs--shiny .irs-bar { background: var(--cs-blue) !important; border: 0 !important; height: 4px !important; top: 27px !important; }
+.irs--shiny .irs-handle {
+  background: #e4e5e8 !important;
+  border: 0 !important;
+  width: 14px !important;
+  height: 14px !important;
+  top: 22px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
 }
-
-.form-check-label {
-  color: var(--cs-text) !important;
-  font-size: 0.875rem;
-}
-
-/* Switch */
-.form-switch .form-check-input:checked {
-  background-color: var(--cs-lavender-deep) !important;
-  border-color: var(--cs-lavender-deep) !important;
-}
-
-/* Range slider (Shiny uses .irs) */
-.irs--shiny .irs-bar,
-.irs--shiny .irs-bar--single {
-  background: var(--cs-lavender-deep) !important;
-  border-top-color: var(--cs-lavender-deep) !important;
-  border-bottom-color: var(--cs-lavender-deep) !important;
-}
-
-.irs--shiny .irs-handle > i:first-child {
-  background-color: var(--cs-lavender-deep) !important;
-  border-color: var(--cs-lavender-deep) !important;
-}
-
+.irs--shiny .irs-handle > i:first-child { display: none !important; }
 .irs--shiny .irs-from,
 .irs--shiny .irs-to,
 .irs--shiny .irs-single {
-  background-color: var(--cs-lavender-deep) !important;
-  color: var(--cs-primary-text) !important;
+  background: var(--cs-ink-4) !important;
+  color: var(--cs-text) !important;
+  font-family: var(--cs-font);
+  font-size: 11px !important;
 }
-
-.irs--shiny .irs-line {
-  background: var(--cs-border-strong) !important;
-}
-
 .irs--shiny .irs-min,
 .irs--shiny .irs-max {
-  background: var(--cs-surface-alt) !important;
+  background: transparent !important;
   color: var(--cs-text-muted) !important;
+  font-size: 11px !important;
 }
+.irs--shiny .irs-grid-text { color: var(--cs-text-muted) !important; }
+.irs--shiny .irs-grid-pol { background: var(--cs-line-strong) !important; }
+
+/* Date inputs */
+.datepicker { background: var(--cs-ink-3) !important; color: var(--cs-text) !important; border-color: var(--cs-line-strong) !important; }
+.datepicker table tr td.active,
+.datepicker table tr td.active:hover { background: var(--cs-blue) !important; }
 
 /* ------------------------------------------------------------------
-   12. BUTTONS
+   10. Buttons
    ------------------------------------------------------------------ */
-/* Default / secondary button */
 .btn {
-  border-radius: var(--cs-radius) !important;
-  font-weight: 500 !important;
-  font-size: 0.875rem !important;
-  transition: var(--cs-transition) !important;
-  letter-spacing: 0.01em;
-}
-
-/* Primary action button (class_="btn-primary") */
-.btn-primary,
-.btn.btn-primary {
-  background-color: var(--cs-lavender) !important;
-  border-color: var(--cs-lavender-deep) !important;
-  color: var(--cs-primary-text) !important;
+  --bs-btn-font-size: 13px;
+  border-radius: var(--cs-r-button) !important;
+  font-weight: 500;
+  padding: 0.32rem 1rem;
   box-shadow: none !important;
 }
 
-.btn-primary:hover,
-.btn.btn-primary:hover {
-  background-color: var(--cs-lavender-deep) !important;
-  border-color: var(--cs-lavender-deep) !important;
-  color: var(--cs-primary-text) !important;
+.btn.btn-primary {
+  --bs-btn-bg: var(--cs-blue);
+  --bs-btn-border-color: var(--cs-blue);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--cs-blue-hover);
+  --bs-btn-hover-border-color: var(--cs-blue-hover);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--cs-blue-deep);
+  --bs-btn-active-border-color: var(--cs-blue-deep);
+  --bs-btn-disabled-bg: #2a3e5f;
+  --bs-btn-disabled-border-color: #2a3e5f;
+  --bs-btn-disabled-color: #a6b4cc;
 }
 
-.btn-primary:focus,
-.btn.btn-primary:focus {
-  box-shadow: 0 0 0 3px rgba(213, 201, 240, 0.45) !important;
-  background-color: var(--cs-lavender-deep) !important;
-}
-
-/* Secondary / default button */
 .btn-default,
 .btn-secondary,
-.btn-outline-primary {
-  background-color: var(--cs-surface) !important;
-  border: 1px solid var(--cs-border-strong) !important;
-  color: var(--cs-text) !important;
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-light {
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: #5a5d65;
+  --bs-btn-color: var(--cs-text);
+  --bs-btn-hover-bg: var(--cs-ink-4);
+  --bs-btn-hover-border-color: #6a6d75;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--cs-ink-4);
+  --bs-btn-active-border-color: #6a6d75;
+  --bs-btn-active-color: #fff;
 }
 
-.btn-default:hover,
-.btn-secondary:hover,
-.btn-outline-primary:hover {
-  background-color: var(--cs-surface-alt) !important;
-  border-color: var(--cs-lavender-deep) !important;
+.btn.btn-danger,
+.btn.btn-outline-danger {
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--cs-red);
+  --bs-btn-color: var(--cs-red);
+  --bs-btn-hover-bg: var(--cs-red);
+  --bs-btn-hover-border-color: var(--cs-red);
+  --bs-btn-hover-color: #1b1c1f;
 }
 
-/* Small modifier (btn-sm) */
-.btn-sm {
-  padding: 0.3rem 0.7rem !important;
-  font-size: 0.8rem !important;
+.btn.btn-success,
+.btn.btn-outline-success {
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--cs-green);
+  --bs-btn-color: var(--cs-green);
+  --bs-btn-hover-bg: var(--cs-green);
+  --bs-btn-hover-border-color: var(--cs-green);
+  --bs-btn-hover-color: #1b1c1f;
 }
 
-/* Action button disable state */
-.btn:disabled,
-.btn[disabled] {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-}
+.btn-sm { padding: 0.2rem 0.75rem; --bs-btn-font-size: 12px; }
+
+/* Full-width buttons in a side panel, like the main action of a palette */
+.bslib-sidebar-layout > .sidebar .btn { width: 100%; }
+.bslib-sidebar-layout > .sidebar .btn-group .btn,
+.bslib-sidebar-layout > .sidebar .input-group .btn { width: auto; }
 
 /* ------------------------------------------------------------------
-   13. ACCORDION  (ui.accordion)
+   11. Cards, value boxes, accordions
    ------------------------------------------------------------------ */
-.accordion-item {
-  background-color: var(--cs-surface) !important;
-  border: 1px solid var(--cs-border) !important;
-  border-radius: var(--cs-radius) !important;
-  margin-bottom: 4px;
-  overflow: hidden;
+.card,
+.bslib-card {
+  --bs-card-bg: var(--cs-ink-2);
+  --bs-card-cap-bg: var(--cs-ink-2);
+  --bs-card-border-color: var(--cs-line);
+  background: var(--cs-ink-2) !important;
+  border: 1px solid var(--cs-line) !important;
+  border-radius: var(--cs-r-card) !important;
+  box-shadow: none !important;
+  color: var(--cs-text);
 }
 
+.card-header {
+  background: var(--cs-ink-2) !important;
+  border-bottom: 1px solid var(--cs-line) !important;
+  color: var(--cs-text);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 0.55rem 0.9rem !important;
+}
+
+.card-body { padding: 0.8rem 0.9rem !important; background: transparent !important; }
+.card-footer { background: var(--cs-ink-2) !important; border-top: 1px solid var(--cs-line) !important; }
+
+/* Full-screen expand button on cards */
+.bslib-full-screen-enter {
+  background: var(--cs-ink-4) !important;
+  color: var(--cs-text) !important;
+  border-radius: var(--cs-r-input) !important;
+}
+
+.bslib-value-box {
+  background: var(--cs-ink-2) !important;
+  border: 1px solid var(--cs-line) !important;
+  border-radius: var(--cs-r-card) !important;
+  color: var(--cs-text) !important;
+  box-shadow: none !important;
+}
+.bslib-value-box .value-box-showcase { background: transparent !important; color: var(--cs-blue) !important; }
+.bslib-value-box .value-box-title {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--cs-text-muted) !important;
+}
+.bslib-value-box .value-box-value {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--cs-text) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.accordion {
+  --bs-accordion-bg: transparent;
+  --bs-accordion-border-color: var(--cs-line);
+  --bs-accordion-btn-color: var(--cs-text);
+  --bs-accordion-active-color: var(--cs-text);
+  --bs-accordion-active-bg: transparent;
+  --bs-accordion-btn-focus-box-shadow: none;
+  --bs-accordion-border-radius: 0;
+  --bs-accordion-inner-border-radius: 0;
+}
+.accordion-item { background: transparent !important; border-left: 0 !important; border-right: 0 !important; }
 .accordion-button {
-  background-color: var(--cs-surface-alt) !important;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0.55rem 0.1rem;
+  background: transparent !important;
   color: var(--cs-text) !important;
+}
+.accordion-button:not(.collapsed) { box-shadow: none; }
+.accordion-body { padding: 0.25rem 0.1rem 0.8rem; }
+
+/* ------------------------------------------------------------------
+   12. Inner tabs (navset_tab within a panel)
+   ------------------------------------------------------------------ */
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--cs-line);
+  border-bottom: 1px solid var(--cs-line);
+  gap: 0;
+}
+.nav-tabs .nav-link {
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--cs-text-muted) !important;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: -1px;
+}
+.nav-tabs .nav-link:hover { color: var(--cs-text) !important; }
+.nav-tabs .nav-link.active {
+  color: var(--cs-text) !important;
+  border-bottom-color: var(--cs-blue) !important;
+}
+.nav-tabs + .tab-content { padding-top: 0.9rem; }
+
+.nav-pills .nav-link { border-radius: var(--cs-r-button); color: var(--cs-text-2); }
+.nav-pills .nav-link.active { background: var(--cs-blue); color: #fff; }
+
+/* ------------------------------------------------------------------
+   13. Tables and data grids
+   ------------------------------------------------------------------ */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--cs-text);
+  --bs-table-border-color: var(--cs-line);
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.table thead th {
+  color: var(--cs-text-muted);
+  font-weight: 500;
+  border-bottom-color: var(--cs-line-strong);
+}
+
+.shiny-data-grid,
+.shiny-data-grid-container {
+  --shiny-datagrid-grid-header-bgcolor: var(--cs-ink-2);
+  --shiny-datagrid-grid-header-gap-bgcolor: var(--cs-ink-2);
+  --shiny-datagrid-grid-gridlines-color: var(--cs-line);
+  --shiny-datagrid-table-header-bottom-border: 1px solid var(--cs-line-strong);
+  --shiny-datagrid-table-top-border: 1px solid var(--cs-line);
+  --shiny-datagrid-table-bottom-border: 1px solid var(--cs-line);
+  --shiny-datagrid-grid-body-row-hover-bgcolor: rgba(255, 255, 255, 0.04);
+  color: var(--cs-text);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.shiny-data-grid > table > thead > tr > th,
+.shiny-data-grid table thead th {
+  background: var(--cs-ink-2) !important;
+  color: var(--cs-text-muted) !important;
   font-weight: 500 !important;
-  font-size: 0.875rem !important;
-  border-radius: var(--cs-radius) !important;
-  box-shadow: none !important;
-  transition: var(--cs-transition) !important;
+  border-color: var(--cs-line) !important;
 }
-
-.accordion-button:not(.collapsed) {
-  background-color: var(--cs-lavender) !important;
+.shiny-data-grid table tbody td {
+  background: var(--cs-ink-1) !important;
   color: var(--cs-text) !important;
-  box-shadow: none !important;
+  border-color: var(--cs-line) !important;
 }
-
-.accordion-button::after {
-  filter: none !important;
-}
-
-.accordion-body {
-  background-color: var(--cs-surface) !important;
+.shiny-data-grid table tbody tr:hover td { background: var(--cs-ink-2) !important; }
+.shiny-data-grid table tbody tr[aria-selected="true"] td { background: var(--cs-blue-wash) !important; }
+.shiny-data-grid .filter-input,
+.shiny-data-grid input {
+  background: var(--cs-ink-3) !important;
   color: var(--cs-text) !important;
-  padding: 0.75rem 1rem !important;
+  border: 1px solid var(--cs-line-strong) !important;
+  border-radius: 3px !important;
 }
 
 /* ------------------------------------------------------------------
-   14. MODAL DIALOGS  (frosted glass)
+   14. Messages: alerts, notifications, modals
    ------------------------------------------------------------------ */
-.modal-content {
-  background: var(--cs-glass-bg) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid var(--cs-glass-border) !important;
-  border-radius: var(--cs-radius-lg) !important;
-  color: var(--cs-text) !important;
-  box-shadow: var(--cs-shadow) !important;
+.alert {
+  --bs-alert-bg: var(--cs-ink-2);
+  --bs-alert-color: var(--cs-text);
+  --bs-alert-border-color: var(--cs-line);
+  border-radius: var(--cs-r-input);
+  border-left-width: 3px;
+  font-size: 13px;
+  padding: 0.55rem 0.8rem;
 }
+.alert-info,
+.alert-primary { border-left-color: var(--cs-blue); }
+.alert-success { border-left-color: var(--cs-green); }
+.alert-warning { border-left-color: var(--cs-amber); }
+.alert-danger { border-left-color: var(--cs-red); }
+.alert-secondary,
+.alert-light { border-left-color: var(--cs-text-muted); }
 
-.modal-header {
-  border-bottom: 1px solid var(--cs-border) !important;
-  background: transparent !important;
-  font-weight: 600;
-}
-
-.modal-footer {
-  border-top: 1px solid var(--cs-border) !important;
-  background: transparent !important;
-}
-
-.modal-backdrop {
-  background-color: rgba(0, 0, 0, 0.3) !important;
-  backdrop-filter: blur(2px) !important;
-  -webkit-backdrop-filter: blur(2px) !important;
-}
-
-/* ------------------------------------------------------------------
-   15. DATA TABLES  (ui.output_data_frame / gt / DT)
-   ------------------------------------------------------------------ */
-/* Shiny DataGrid */
-.shiny-data-grid-container,
-.shiny-data-grid {
-  background: var(--cs-surface) !important;
-  color: var(--cs-text) !important;
-  border-radius: var(--cs-radius) !important;
-  border: 1px solid var(--cs-border) !important;
-  overflow: hidden;
-}
-
-.shiny-data-grid table,
-.shiny-data-grid-container table {
-  border-collapse: separate !important;
-  border-spacing: 0 !important;
-}
-
-.shiny-data-grid thead th,
-.shiny-data-grid-container thead th {
-  background-color: var(--cs-surface-alt) !important;
-  color: var(--cs-text-muted) !important;
-  font-size: 0.75rem !important;
-  font-weight: 600 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--cs-border-strong) !important;
-  padding: 0.55rem 0.75rem !important;
-}
-
-.shiny-data-grid tbody tr {
-  transition: var(--cs-transition) !important;
-}
-
-.shiny-data-grid tbody tr:hover td,
-.shiny-data-grid-container tbody tr:hover td {
-  background-color: var(--cs-surface-alt) !important;
-}
-
-.shiny-data-grid tbody td,
-.shiny-data-grid-container tbody td {
-  border-bottom: 1px solid var(--cs-border) !important;
-  padding: 0.45rem 0.75rem !important;
-  color: var(--cs-text) !important;
-  background-color: var(--cs-surface) !important;
-}
-
-/* ------------------------------------------------------------------
-   16. NOTIFICATION TOAST
-   ------------------------------------------------------------------ */
+#shiny-notification-panel { bottom: calc(var(--cs-statusbar-h) + 8px); right: 12px; }
 .shiny-notification {
-  background: var(--cs-glass-bg) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  border: 1px solid var(--cs-glass-border) !important;
-  border-radius: var(--cs-radius) !important;
+  background: var(--cs-ink-3) !important;
   color: var(--cs-text) !important;
-  box-shadow: var(--cs-shadow) !important;
+  border: 1px solid var(--cs-line-strong) !important;
+  border-left: 3px solid var(--cs-blue) !important;
+  border-radius: var(--cs-r-input) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+  opacity: 1 !important;
+  font-size: 13px;
 }
+.shiny-notification-warning { border-left-color: var(--cs-amber) !important; }
+.shiny-notification-error { border-left-color: var(--cs-red) !important; }
+.shiny-notification-close { color: var(--cs-text-muted) !important; }
+.shiny-notification .progress { background: var(--cs-ink-1); height: 4px; }
+.shiny-notification .progress-bar { background: var(--cs-blue); }
 
-.shiny-notification-message {
+.modal-content {
+  background: var(--cs-ink-2) !important;
   color: var(--cs-text) !important;
+  border: 1px solid var(--cs-line-strong) !important;
+  border-radius: var(--cs-r-card) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
 }
+.modal-header { border-bottom: 1px solid var(--cs-line) !important; padding: 0.7rem 1rem; }
+.modal-title { font-size: 14px; font-weight: 600; }
+.modal-body { padding: 1rem; }
+.modal-footer { border-top: 1px solid var(--cs-line) !important; padding: 0.6rem 1rem; }
+.modal-backdrop.show { opacity: 0.55; }
 
-.shiny-notification-warning {
-  border-left: 4px solid #F59E0B !important;
-}
+/* Busy and disconnected states */
+.recalculating { opacity: 0.45; transition: opacity 0.2s ease; }
+#shiny-disconnected-overlay { background: rgba(10, 10, 12, 0.7) !important; opacity: 1 !important; }
 
-.shiny-notification-error {
-  border-left: 4px solid #EF4444 !important;
-}
-
-/* ------------------------------------------------------------------
-   17. MISCELLANEOUS
-   ------------------------------------------------------------------ */
-/* Headings */
-h4, h5, h6 {
-  font-weight: 600;
-  color: var(--cs-text);
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
-}
-
-/* Horizontal rules */
-hr {
-  border: none;
-  border-top: 1px solid var(--cs-border-strong);
-  margin: 1rem 0;
-}
-
-/* Text utilities */
-.text-muted {
-  color: var(--cs-text-muted) !important;
-}
-
-/* Shiny busy spinner */
-#shiny-disconnected-overlay {
-  background: rgba(0, 0, 0, 0.4) !important;
-  backdrop-filter: blur(4px) !important;
-}
-
-/* Scrollbar (Webkit) */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--cs-bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--cs-border-strong);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--cs-lavender-deep);
-}
+/* Progress bars in the canvas */
+.progress { background: var(--cs-ink-3); height: 4px; border-radius: 2px; }
+.progress-bar { background: var(--cs-blue); }
 
 /* ------------------------------------------------------------------
-   18. LAYOUT COLUMNS  (ui.layout_columns)
+   15. Plots
+   Figures use the "circstudio" Plotly template set in shell.py; the
+   containers only need to stay transparent on the canvas.
    ------------------------------------------------------------------ */
-.bslib-grid {
-  gap: 1rem !important;
-}
+.js-plotly-plot .plotly .modebar { background: transparent !important; }
+.js-plotly-plot .plotly .modebar-btn path { fill: var(--cs-text-muted) !important; }
+.js-plotly-plot .plotly .modebar-btn:hover path,
+.js-plotly-plot .plotly .modebar-btn.active path { fill: var(--cs-text) !important; }
 
 /* ------------------------------------------------------------------
-   19. PANEL CONDITIONAL + OUTPUT_UI wrappers
+   16. Small screens: rail stays, side panel overlays the canvas
    ------------------------------------------------------------------ */
-.shiny-html-output p,
-.shiny-html-output div {
-  color: var(--cs-text);
+@media (max-width: 760px) {
+  :root { --cs-rail-w: 42px; }
+  .cs-brand span { display: none; }
+  .cs-menu-title { padding: 0 0.5rem; }
+  .cs-statusbar .cs-cell:not(:first-child) { display: none; }
 }
 
-/* Loading spinner placeholder */
-.shiny-plot-output.recalculating,
-.shiny-table-output.recalculating {
-  opacity: 0.5;
-  transition: opacity 0.2s ease;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-
-/* ------------------------------------------------------------------
-   20. PLOTLY CONTAINER  — untouched
-   ------------------------------------------------------------------ */
-/* We intentionally do NOT apply any CSS to .plotly, .js-plotly-plot,
-   or .svg-container, preserving existing figure styles exactly. */

@@ -1,6 +1,7 @@
 """Package namespace, exports and import hygiene."""
 
 import importlib
+import importlib.util
 import os
 import subprocess
 import sys
@@ -39,7 +40,7 @@ IO_SYMBOLS = [
     "read_tal",
 ]
 
-PREPROCESSING_SYMBOLS = ["detect_nonwear_troiano", "detect_nonwear_choi"]
+NONWEAR_SYMBOLS = ["detect_nonwear_troiano", "detect_nonwear_choi"]
 
 ANALYSIS_SYMBOLS = [
     # metrics
@@ -76,9 +77,9 @@ class TestImportSurface:
     def test_io_symbols_are_exported(self, name):
         assert hasattr(circstudio.io, name), f"circstudio.io.{name} is missing"
 
-    @pytest.mark.parametrize("name", PREPROCESSING_SYMBOLS)
-    def test_preprocessing_symbols_are_exported(self, name):
-        assert hasattr(circstudio.preprocessing, name)
+    @pytest.mark.parametrize("name", NONWEAR_SYMBOLS)
+    def test_nonwear_symbols_are_exported(self, name):
+        assert hasattr(circstudio.io, name), f"circstudio.io.{name} is missing"
         assert hasattr(circstudio, name), (
             f"{name} is re-exported at top level by circstudio/__init__.py"
         )
@@ -89,7 +90,7 @@ class TestImportSurface:
         assert hasattr(circstudio, name), f"circstudio.{name} missing"
 
     def test_subpackages_are_importable(self):
-        for sub in ("io", "analysis", "preprocessing"):
+        for sub in ("io", "analysis"):
             assert hasattr(circstudio, sub)
             importlib.import_module(f"circstudio.{sub}")
 
@@ -102,11 +103,14 @@ class TestDunderAll:
             )
 
     def test_io_all_covers_every_reader(self):
-        assert set(circstudio.io.__all__) == set(IO_SYMBOLS)
+        assert set(circstudio.io.__all__) == set(IO_SYMBOLS) | set(NONWEAR_SYMBOLS)
 
-    def test_preprocessing_all_matches_reality(self):
-        for name in circstudio.preprocessing.__all__:
-            assert hasattr(circstudio.preprocessing, name)
+    def test_nonwear_lives_beside_the_mask(self):
+        """Non-wear detection belongs to ``circstudio.io``, next to ``Mask``."""
+        from circstudio.io import mask, nonwear
+
+        assert mask.detect_nonwear_choi is nonwear.detect_nonwear_choi
+        assert not importlib.util.find_spec("circstudio.preprocessing")
 
     def test_analysis_tools_all_matches_reality(self):
         from circstudio.analysis import tools

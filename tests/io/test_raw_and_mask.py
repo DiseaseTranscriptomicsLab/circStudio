@@ -262,7 +262,7 @@ class TestMaskDetectNonwear:
 
     @pytest.mark.parametrize("method", ["choi", "troiano"])
     def test_stores_a_mask_matching_the_functional_api(self, raw, method):
-        from circstudio.preprocessing import detect_nonwear_choi, detect_nonwear_troiano
+        from circstudio.io import detect_nonwear_choi, detect_nonwear_troiano
 
         expected = (
             detect_nonwear_choi(raw.activity, min_length="90min")

@@ -6,7 +6,7 @@ import pyexcel as pxl
 from pandas.tseries.frequencies import to_offset
 
 from ..analysis.tools import *
-from ..preprocessing.nonwear import detect_nonwear_troiano, detect_nonwear_choi
+from .nonwear import detect_nonwear_troiano, detect_nonwear_choi
 
 _NONWEAR_ALGORITHMS = {
     "troiano": detect_nonwear_troiano,
