@@ -31,7 +31,7 @@ Both functions
 * Accept a ``pd.Series`` of activity counts with a ``DatetimeIndex`` and infer
   the epoch length automatically.
 * Return a binary ``pd.Series`` with the same index: **0 = non-wear**, **1 = wear**.
-* Are compatible with the ``Mask`` API in ``circstudio.io.mask``.
+* Are used by ``Mask.detect_nonwear`` in ``circstudio.io.mask``.
 """
 
 from __future__ import annotations

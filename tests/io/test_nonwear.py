@@ -1,11 +1,11 @@
-"""Non-wear detection (Troiano and Choi) in ``circstudio.preprocessing.nonwear``."""
+"""Non-wear detection (Troiano and Choi) in ``circstudio.io.nonwear``."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from circstudio.preprocessing import detect_nonwear_choi, detect_nonwear_troiano
-from circstudio.preprocessing.nonwear import (
+from circstudio.io import detect_nonwear_choi, detect_nonwear_troiano
+from circstudio.io.nonwear import (
     _epoch_minutes,
     _min_length_epochs,
     _window_epochs,

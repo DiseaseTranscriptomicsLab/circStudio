@@ -33,9 +33,8 @@ tests/
 │   └── assertions.py        shared assertions
 ├── io/
 │   ├── test_readers.py      one class per file format, plus a shared reader contract
-│   └── test_raw_and_mask.py the Raw container, BaseLog and Mask
-├── preprocessing/
-│   └── test_nonwear.py      Troiano and Choi non-wear detection
+│   ├── test_raw_and_mask.py the Raw container, BaseLog and Mask
+│   └── test_nonwear.py      Troiano and Choi non-wear detection (io/nonwear.py)
 ├── analysis/
 │   ├── test_metrics_nonparametric.py   IS, IV, L5, M10, RA, ADAT and per-period variants
 │   ├── test_rhythm_models.py           Cosinor, SSA, FLM, LIDS, fractal analysis
