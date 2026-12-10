@@ -19,6 +19,10 @@ Data I/O
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: circStudio.io.nonwear
+   :members:
+   :show-inheritance:
+
 
 Rest-Activity Metrics
 =====================

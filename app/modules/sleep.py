@@ -661,7 +661,7 @@ def sleep_server(
             go.Scatter(
                 x=act.index.astype(str),
                 y=act.values,
-                line=dict(width=0.8, color="#333"),
+                line=dict(width=0.8, color="#b5b8bf"),
                 name="Activity",
             )
         )

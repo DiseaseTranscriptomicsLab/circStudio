@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "circstudio-app",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "shiny", "run", "app/app.py", "--port", "8765"],
+      "port": 8765
+    }
+  ]
+}

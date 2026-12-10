@@ -83,8 +83,8 @@ Integration checklist (all changes are in llm_chat.py)
    Add a style constant for the component bubble::
 
         _COMPONENT_BUBBLE = (
-            "align-self:flex-start;background:#fff;"
-            "border:1px solid #dee2e6;border-radius:12px;"
+            "align-self:flex-start;background:var(--cs-ink-3);"
+            "border:1px solid var(--cs-line-strong);border-radius:12px;"
             "padding:14px;max-width:95%;overflow:hidden;"
         )
 
@@ -880,7 +880,7 @@ def _render_sleep_scoring(raw, args, rv_single, rv_batch, rv_mode) -> ui.TagList
         fig = go.Figure()
         fig.add_trace(go.Scatter(
             x=sw.index, y=sw.values,
-            mode="lines", line=dict(width=0.8, color="#0d6efd"),
+            mode="lines", line=dict(width=0.8, color="var(--cs-blue)"),
             fill="tozeroy", fillcolor="rgba(13,110,253,0.15)",
             name="Sleep/Wake",
         ))
@@ -1017,7 +1017,7 @@ def _render_lids(raw, args, rv_single, rv_batch, rv_mode) -> ui.TagList:
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=lids_ts.index, y=lids_ts.values,
                              mode="lines", name="LIDS",
-                             line=dict(color="#0d6efd", width=1)))
+                             line=dict(color="var(--cs-blue)", width=1)))
     fig.update_layout(
         xaxis_title="Time", yaxis_title="LIDS",
         margin=dict(l=50, r=20, t=30, b=40), height=250,
@@ -1065,12 +1065,12 @@ def _render_fractal(raw, args, rv_single, rv_batch, rv_mode) -> ui.TagList:
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=q_arr, y=h_vals,
                              mode="lines+markers",
-                             line=dict(color="#0d6efd", width=2)))
+                             line=dict(color="var(--cs-blue)", width=2)))
     fig.update_layout(
         xaxis_title="q", yaxis_title="h(q)",
         margin=dict(l=50, r=20, t=30, b=40), height=260,
     )
-    fig.add_hline(y=0.5, line_dash="dash", line_color="#6c757d",
+    fig.add_hline(y=0.5, line_dash="dash", line_color="var(--cs-text-muted)",
                   annotation_text="h=0.5 (random walk)")
 
     h2 = h_vals[len(h_vals) // 2]  # h at q≈0
@@ -1173,7 +1173,7 @@ def _render_ssa(raw, args, rv_single, rv_batch, rv_mode) -> ui.TagList:
 
     fig = go.Figure(go.Bar(
         x=x_comp, y=var_exp * 100,
-        marker_color="#0d6efd",
+        marker_color="var(--cs-blue)",
     ))
     fig.update_layout(
         xaxis_title="Component", yaxis_title="Variance explained (%)",
@@ -1255,13 +1255,13 @@ def _render_batch_comparison(raw, args, rv_single, rv_batch, rv_mode) -> ui.TagL
         return _error_card("render_batch_comparison", "Could not compute metric for any subject.")
 
     if plot_type == "bar":
-        fig = go.Figure(go.Bar(x=subjects, y=values, marker_color="#0d6efd"))
+        fig = go.Figure(go.Bar(x=subjects, y=values, marker_color="var(--cs-blue)"))
     elif plot_type == "box":
-        fig = go.Figure(go.Box(y=values, name=metric, marker_color="#0d6efd"))
+        fig = go.Figure(go.Box(y=values, name=metric, marker_color="var(--cs-blue)"))
     else:  # violin
         fig = go.Figure(go.Violin(y=values, name=metric,
                                   box_visible=True, meanline_visible=True,
-                                  fillcolor="#0d6efd", opacity=0.6))
+                                  fillcolor="var(--cs-blue)", opacity=0.6))
 
     fig.update_layout(
         xaxis_title="Subject" if plot_type == "bar" else "",
@@ -1434,8 +1434,8 @@ def _rerun_toolbar(tool_name: str, current_args: dict, controls: list[dict]) -> 
             parts.append(
                 f'<label style="font-size:11px;display:flex;align-items:center;gap:3px;">'
                 f'{lbl}:&nbsp;<select data-key="{k}" '
-                f'style="font-size:11px;padding:1px 4px;border:1px solid #ced4da;'
-                f'border-radius:3px;background:#fff;">{opts}</select></label>'
+                f'style="font-size:11px;padding:1px 4px;border:1px solid var(--cs-line-strong);'
+                f'border-radius:3px;background:var(--cs-ink-3);">{opts}</select></label>'
             )
         elif ctrl["type"] == "checkbox":
             checked = " checked" if val else ""
@@ -1452,14 +1452,14 @@ def _rerun_toolbar(tool_name: str, current_args: dict, controls: list[dict]) -> 
                 f'<label style="font-size:11px;display:flex;align-items:center;gap:3px;">'
                 f'{lbl}:&nbsp;<input type="number" data-key="{k}" value="{val}"'
                 f'{mn_a}{mx_a}{step_a} style="font-size:11px;width:68px;padding:1px 4px;'
-                f'border:1px solid #ced4da;border-radius:3px;"></label>'
+                f'border:1px solid var(--cs-line-strong);border-radius:3px;"></label>'
             )
         elif ctrl["type"] == "text":
             parts.append(
                 f'<label style="font-size:11px;display:flex;align-items:center;gap:3px;">'
                 f'{lbl}:&nbsp;<input type="text" data-key="{k}" value="{val}" '
                 f'style="font-size:11px;width:68px;padding:1px 4px;'
-                f'border:1px solid #ced4da;border-radius:3px;"></label>'
+                f'border:1px solid var(--cs-line-strong);border-radius:3px;"></label>'
             )
 
     controls_html = "\n  ".join(parts)
@@ -1467,9 +1467,9 @@ def _rerun_toolbar(tool_name: str, current_args: dict, controls: list[dict]) -> 
     return (
         f'<div class="gen-toolbar" data-tool="{tool_name}" data-args=\'{args_attr}\' '
         f'id="tb-{uid}" '
-        f'style="margin-top:10px;padding:6px 10px;background:#f8f9fa;border-radius:6px;'
-        f'border:1px solid #e9ecef;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">\n'
-        f'  <span style="font-size:10px;color:#6c757d;font-weight:600;'
+        f'style="margin-top:10px;padding:6px 10px;background:var(--cs-ink-2);border-radius:6px;'
+        f'border:1px solid var(--cs-line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;">\n'
+        f'  <span style="font-size:10px;color:var(--cs-text-muted);font-weight:600;'
         f'text-transform:uppercase;letter-spacing:.04em;">Re-run:&nbsp;</span>\n'
         f'  {controls_html}\n'
         f'</div>'
@@ -1519,7 +1519,7 @@ def _section_label(title: str) -> ui.Tag:
     return ui.p(
         title,
         style=(
-            "font-size:.78rem;font-weight:600;color:#6c757d;"
+            "font-size:.78rem;font-weight:600;color:var(--cs-text-muted);"
             "text-transform:uppercase;letter-spacing:.05em;"
             "margin-bottom:6px;"
         ),
@@ -1531,7 +1531,7 @@ def _error_card(tool_name: str, message: str) -> ui.TagList:
         ui.div(
             ui.HTML(f"<b>⚠ {tool_name}</b>: {message}"),
             style=(
-                "background:#fff3cd;border:1px solid #ffc107;"
+                "background:rgba(232,163,61,.12);border:1px solid var(--cs-amber);"
                 "border-radius:8px;padding:10px 14px;font-size:.88rem;"
             ),
         )

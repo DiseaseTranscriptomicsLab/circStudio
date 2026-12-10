@@ -75,14 +75,11 @@ src_dir = _project_dir / "src"
 _add_import_path(app_dir)
 _add_import_path(src_dir)
 
-# HTMLDependency is used to include a custom CSS theme for the app
-from htmltools import HTMLDependency  # noqa: E402
-
 # Shiny core imports:
 # - App: application object
 # - reactive: reactive values/effects/calculations
 # - ui: user interface constructors
-from shiny import App, reactive, ui  # noqa: E402
+from shiny import App, reactive, render, ui  # noqa: E402
 
 # Import modules for each analysis tab. Each module has a *_ui and *_server function
 from modules.upload import upload_ui, upload_server  # noqa: E402
@@ -99,32 +96,69 @@ from modules.circ_models import circ_models_ui, circ_models_server # noqa : E402
 from modules.llm_chat import llm_chat_ui, llm_chat_server  # noqa: E402
 
 # ---------------------------------------------------------------------------
-# Styling
+# Workspace layout
 # ---------------------------------------------------------------------------
-# This links the custom CSS file located in app/www/theme.css.
-_THEME_DEP = HTMLDependency(
-    name="circstudio-theme",
-    version="1.0.0",
-    head='<link rel="stylesheet" href="theme.css">',
+# The app is laid out like a desktop editing tool:
+#
+#   +-------------------------------------------------------------+
+#   | circStudio   File  View  Analysis  Help                     |  menu bar
+#   +----+--------------------------------------------------------+
+#   |rail| panel (each tab's sidebar) | canvas (each tab's plots) |
+#   +----+--------------------------------------------------------+
+#   | status bar: what is loaded and which subject is active      |
+#   +-------------------------------------------------------------+
+#
+# The tabs themselves live in a hidden navset; the tool rail, the menus and the
+# assistant's navigation links all switch tabs through ``input.cs_nav``.
+# The menu bar, rail and status bar markup is built by ``shell.py``.
+from shell import (  # noqa: E402
+    PANELS,
+    THEME_HEAD,
+    menu_bar,
+    tool_rail,
+    install_plotly_theme,
+    status_cells,
 )
 
-# Build the main app navigation bar, with one tab for each analysis module
-app_ui = ui.page_navbar(
-    ui.nav_panel("Data Upload", upload_ui("upload")),
-    ui.nav_panel("Preprocessing", preprocessing_ui("preprocess")),
-    ui.nav_panel("Batch Overview", batch_overview_ui("batch")),
-    ui.nav_panel("Daily Profile", daily_profile_ui("daily")),
-    ui.nav_panel("Sleep Scoring", sleep_ui("sleep")),
-    ui.nav_panel("Cosinor", cosinor_ui("cosinor")),
-    ui.nav_panel("LIDS", lids_ui("lids")),
-    ui.nav_panel("Fractal / MFDFA", fractal_ui("fractal")),
-    ui.nav_panel("FLM", flm_ui("flm")),
-    ui.nav_panel("SSA", ssa_ui("ssa")),
-    ui.nav_panel("Circadian Models", circ_models_ui("circ")),
-    ui.nav_panel("Assistant", llm_chat_ui("chat")),
+install_plotly_theme()
+
+_MODULE_UI = {
+    "upload": upload_ui,
+    "preprocess": preprocessing_ui,
+    "batch": batch_overview_ui,
+    "daily": daily_profile_ui,
+    "sleep": sleep_ui,
+    "cosinor": cosinor_ui,
+    "lids": lids_ui,
+    "fractal": fractal_ui,
+    "flm": flm_ui,
+    "ssa": ssa_ui,
+    "circ": circ_models_ui,
+    "chat": llm_chat_ui,
+}
+
+app_ui = ui.page_fillable(
+    THEME_HEAD,
+    ui.div(
+        menu_bar(),
+        tool_rail(),
+        ui.div(
+            ui.navset_hidden(
+                *[
+                    ui.nav_panel(p.title, _MODULE_UI[p.module_id](p.module_id), value=p.title)
+                    for p in PANELS
+                ],
+                id="main_nav",
+            ),
+            class_="cs-stage",
+            role="main",
+        ),
+        ui.div(ui.output_ui("cs_status", inline=False), class_="cs-statusbar"),
+        class_="cs-app",
+    ),
+    padding=0,
+    gap=0,
     title="circStudio",
-    id="main_nav",
-    header=_THEME_DEP,
 )
 
 def server(input, output, session):
@@ -197,6 +231,48 @@ def server(input, output, session):
         ("chat", llm_chat_server)
     ):
         server_func(tab_id, rv_single, rv_batch, rv_mode, rv_active_subject)
+
+    # -----------------------------------------------------------------------
+    # Workspace chrome: navigation, menus and status bar
+    # -----------------------------------------------------------------------
+    @reactive.effect
+    @reactive.event(input.cs_nav)
+    def _switch_panel():
+        """Show the panel picked in the tool rail, a menu or the assistant."""
+        ui.update_navset("main_nav", selected=input.cs_nav())
+
+    @reactive.effect
+    async def _mark_active_panel():
+        """Keep the rail highlight in step with the visible panel."""
+        await session.send_custom_message("cs-active", input.main_nav())
+
+    @reactive.effect
+    @reactive.event(input.cs_menu)
+    def _menu_action():
+        action = input.cs_menu()
+        if action == "about":
+            ui.modal_show(
+                ui.modal(
+                    ui.p(
+                        "circStudio analyses actigraphy and light recordings: "
+                        "rest-activity rhythms, sleep scoring and circadian models."
+                    ),
+                    ui.p(
+                        "Open a recording from File, clean it in Preprocessing, "
+                        "then pick an analysis from the tool rail on the left.",
+                        class_="text-muted",
+                    ),
+                    title="About circStudio",
+                    easy_close=True,
+                    footer=ui.modal_button("Close"),
+                )
+            )
+
+    @render.ui
+    def cs_status():
+        return status_cells(
+            rv_mode(), rv_single(), rv_batch(), rv_active_subject(), input.main_nav()
+        )
 
 # Assemble the Shiny app from the UI layout and server logic
 # Serve static files (CSS) from app/www

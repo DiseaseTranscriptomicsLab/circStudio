@@ -128,7 +128,7 @@ step(X[2] + 1.6, Y1 + BH - 1.6, 3, 'Clean', None, ORANGE)
 # Two sub-packages: io.mask (masking, resampling, imputation) and
 # preprocessing (non-wear detection); set slightly smaller to fit the box.
 ax.text(X[2] + 1.6 + 5.0, Y1 + BH - 1.6 - 5.3,
-        'circstudio.io.mask, .preprocessing', ha='left', va='center',
+        'circstudio.io.mask, .nonwear', ha='left', va='center',
         fontsize=4.6, color=GREY, family='DejaVu Sans Mono')
 lines(X[2] + 2.6, Y1 + BH - 8.6, [
     'Detect non-wear (Troiano, Choi)',
